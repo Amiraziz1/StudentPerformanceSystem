@@ -12,7 +12,9 @@ SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-local-development-key
 DEBUG = os.environ.get('DEBUG', 'True').lower() in {'1', 'true', 'yes'}
 
 ALLOWED_HOSTS = [host.strip() for host in os.environ.get('ALLOWED_HOSTS', '127.0.0.1,localhost,.vercel.app').split(',') if host.strip()]
-if '.vercel.app' not in ALLOWED_HOSTS:
+if os.environ.get('VERCEL'):
+    ALLOWED_HOSTS = ['*']
+elif '.vercel.app' not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append('.vercel.app')
 
 INSTALLED_APPS = [
