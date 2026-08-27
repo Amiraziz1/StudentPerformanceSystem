@@ -91,8 +91,8 @@ LOGIN_REDIRECT_URL = 'post_login_redirect'
 LOGOUT_REDIRECT_URL = 'login'
 
 # Defaults are used until an administrator creates database-backed settings.
-PASS_MARK_PERCENTAGE = float(os.environ.get('PASS_MARK_PERCENTAGE', '40'))
-ATTENDANCE_WARNING_PERCENTAGE = float(os.environ.get('ATTENDANCE_WARNING_PERCENTAGE', '75'))
+PASS_MARK_PERCENTAGE = float(os.environ.get('PASS_MARK_PERCENTAGE') or '40')
+ATTENDANCE_WARNING_PERCENTAGE = float(os.environ.get('ATTENDANCE_WARNING_PERCENTAGE') or '75')
 AI_API_KEY = os.environ.get('AI_API_KEY', '')
 AI_API_URL = os.environ.get('AI_API_URL', 'https://api.openai.com/v1/chat/completions')
 AI_MODEL = os.environ.get('AI_MODEL', 'gpt-4o-mini')
