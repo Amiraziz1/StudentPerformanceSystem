@@ -1,7 +1,13 @@
+from django import VERSION as DJANGO_VERSION
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+
+
+def _check_constraint(expression, name):
+    keyword = 'condition' if DJANGO_VERSION >= (5, 1) else 'check'
+    return models.CheckConstraint(**{keyword: expression, 'name': name})
 
 
 class CustomUser(AbstractUser):
@@ -120,8 +126,8 @@ class Mark(models.Model):
     class Meta:
         ordering = ['-created_at']
         constraints = [
-            models.CheckConstraint(condition=models.Q(marks_obtained__gte=0), name='marks_non_negative'),
-            models.CheckConstraint(condition=models.Q(marks_obtained__lte=models.F('max_marks')), name='marks_not_over_max'),
+            _check_constraint(models.Q(marks_obtained__gte=0), 'marks_non_negative'),
+            _check_constraint(models.Q(marks_obtained__lte=models.F('max_marks')), 'marks_not_over_max'),
         ]
 
     def __str__(self):
