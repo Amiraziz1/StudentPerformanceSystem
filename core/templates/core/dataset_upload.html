@@ -1,0 +1,43 @@
+{% extends 'core/base.html' %}
+{% block title %}Upload Dataset{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-6">
+        <div class="card p-4 mb-3">
+            <h4 class="mb-3">📤 Upload CSV Dataset</h4>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {{ form.file }}
+                {% if form.file.errors %}<div class="text-danger small mt-1">{{ form.file.errors }}</div>{% endif %}
+                <button type="submit" class="btn btn-primary mt-3">Upload &amp; Process</button>
+            </form>
+        </div>
+        <div class="card p-3">
+            <h6>Required CSV columns</h6>
+            <p class="small text-muted">The uploader cleans the data automatically (removes blank rows, fixes numeric fields, fills missing attendance with the column average, drops out-of-range values) then creates/updates student and subject records.</p>
+            <code>{{ required_columns|join:", " }}</code>
+            <p class="small text-muted mt-2 mb-0">Optional columns: <code>class_name</code>, <code>exam_name</code></p>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h6>Recent Datasets</h6>
+            <table class="table table-sm">
+                <thead><tr><th>#</th><th>Uploaded</th><th>Rows</th><th></th></tr></thead>
+                <tbody>
+                {% for d in recent_datasets %}
+                    <tr>
+                        <td>{{ d.id }}</td>
+                        <td>{{ d.uploaded_at|date:"M d, Y H:i" }}</td>
+                        <td>{{ d.rows_imported }}</td>
+                        <td><a href="{% url 'dataset_summary' d.pk %}" class="btn btn-sm btn-outline-info">Summary</a></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4" class="text-muted">No uploads yet.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

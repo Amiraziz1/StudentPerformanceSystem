@@ -1,0 +1,37 @@
+{% extends 'core/base.html' %}
+{% block title %}Train Model{% endblock %}
+{% block content %}
+<h3 class="mb-4">🤖 Train Machine Learning Model</h3>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card p-4">
+            <p>This trains a classifier (Pass/Fail) and a regressor (expected marks %) using each student's historical average attendance and marks. Uses <code>RandomForestClassifier</code> and <code>RandomForestRegressor</code> from scikit-learn.</p>
+            <form method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary">Train Model Now</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-md-6">
+        {% if latest_model %}
+        <div class="card p-4">
+            <h6>Active Model</h6>
+            <p class="mb-1"><strong>Trained:</strong> {{ latest_model.trained_at|date:"M d, Y H:i" }}</p>
+            <p class="mb-1"><strong>Accuracy:</strong> {{ latest_model.classifier_accuracy|default:"—" }}</p>
+            <p class="mb-1"><strong>R² Score:</strong> {{ latest_model.regressor_r2_score|default:"—" }}</p>
+            <p class="mb-0"><strong>Training Samples:</strong> {{ latest_model.training_samples }}</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if result and not result.error %}
+<div class="alert alert-success mt-4">
+    <h6>Training Complete</h6>
+    Accuracy: <strong>{{ result.accuracy }}</strong> &nbsp;|&nbsp;
+    R² Score: <strong>{{ result.r2_score }}</strong> &nbsp;|&nbsp;
+    Samples: <strong>{{ result.training_samples }}</strong>
+</div>
+{% endif %}
+{% endblock %}

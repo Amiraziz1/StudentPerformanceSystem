@@ -1,0 +1,82 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Student Performance System{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}?v=3">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+{% if user.is_authenticated %}
+<div class="app-shell">
+    <div class="sidebar-backdrop" data-sidebar-close></div>
+    <aside class="app-sidebar no-print" id="appSidebar">
+        <a class="brand" href="{% url 'post_login_redirect' %}"><span class="brand-mark"><i class="bi bi-bar-chart-line-fill"></i></span><span>Meridian<br><small>Student intelligence</small></span></a>
+        <div class="sidebar-label">Workspace</div>
+        <nav class="sidebar-nav">
+            <a class="{% if request.path == '/dashboard/admin/' or request.path == '/dashboard/teacher/' or request.path == '/dashboard/student/' %}active{% endif %}" href="{% url 'post_login_redirect' %}"><i class="bi bi-grid-1x2-fill"></i>Dashboard</a>
+            {% if user.role == 'student' or user.role == 'teacher' %}<a class="{% if request.path == '/chatbot/' %}active{% endif %}" href="{% url 'chatbot' %}"><i class="bi bi-stars"></i>AI Assistant</a>{% endif %}
+            {% if user.role == 'admin' or user.role == 'teacher' %}
+            <a class="{% if '/students/' in request.path %}active{% endif %}" href="{% url 'student_list' %}"><i class="bi bi-people-fill"></i>Students</a>
+            <a href="{% url 'mark_create' %}"><i class="bi bi-pencil-square"></i>Record marks</a>
+            <a class="{% if request.path == '/dashboard/charts/' %}active{% endif %}" href="{% url 'visualization_dashboard' %}"><i class="bi bi-bar-chart-fill"></i>Performance analysis</a>
+            <a class="{% if request.path == '/ml/predict/' %}active{% endif %}" href="{% url 'predict_result' %}"><i class="bi bi-magic"></i>Student prediction</a>
+            <div class="sidebar-label mt-3">Data &amp; reports</div>
+            <a href="{% url 'dataset_upload' %}"><i class="bi bi-cloud-arrow-up-fill"></i>Import dataset</a>
+            <a href="{% url 'train_model' %}"><i class="bi bi-cpu-fill"></i>Model training</a>
+            <a class="{% if '/reports/' in request.path %}active{% endif %}" href="{% url 'report_class' %}"><i class="bi bi-file-earmark-bar-graph-fill"></i>Reports / results</a>
+            {% endif %}
+            <div class="sidebar-label mt-3">Workspace</div>
+            <a href="#about-meridian" data-bs-toggle="modal"><i class="bi bi-info-circle-fill"></i>About Meridian</a>
+        </nav>
+        <div class="sidebar-footer"><div class="user-chip"><span class="avatar">{{ user.username|first|upper }}</span><span class="text-truncate"><strong>{{ user.username }}</strong><small>{{ user.get_role_display }}</small></span></div><a class="logout-link" href="{% url 'logout' %}" title="Sign out"><i class="bi bi-box-arrow-right"></i></a></div>
+    </aside>
+    <main class="app-main">
+        <header class="app-header no-print"><button class="icon-button mobile-menu-button" type="button" data-sidebar-open aria-label="Open navigation"><i class="bi bi-list"></i></button><div><div class="header-eyebrow">Meridian workspace</div><div class="header-title">{% block page_heading %}Academic intelligence{% endblock %}</div></div><div class="header-actions"><button class="icon-button" type="button" data-theme-toggle aria-label="Toggle dark mode" title="Toggle dark mode"><i class="bi bi-moon-stars"></i></button><span class="header-role">{{ user.get_role_display }}</span></div></header>
+{% else %}
+<nav class="public-nav"><a class="brand" href="{% url 'home' %}"><span class="brand-mark"><i class="bi bi-bar-chart-line-fill"></i></span>Meridian</a><a href="{% url 'login' %}" class="btn btn-primary btn-sm">Sign in</a></nav>
+{% endif %}
+
+<div class="page-container">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show no-print" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {% block content %}{% endblock %}
+{% if user.is_authenticated %}</main></div>{% endif %}
+
+    <div class="modal fade" id="about-meridian" tabindex="-1" aria-labelledby="aboutMeridianTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h2 class="modal-title h5" id="aboutMeridianTitle">About Meridian</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div><div class="modal-body"><p class="section-kicker mb-2">Student intelligence</p><p class="mb-0 text-muted">Meridian brings academic records, performance analysis, and responsible prediction tools into one focused workspace.</p></div></div></div>
+    </div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+    (() => {
+        const root = document.documentElement;
+        const savedTheme = localStorage.getItem('meridian-theme');
+        if (savedTheme) root.dataset.theme = savedTheme;
+        document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+            const nextTheme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+            root.dataset.theme = nextTheme;
+            localStorage.setItem('meridian-theme', nextTheme);
+        });
+        const shell = document.querySelector('.app-shell');
+        document.querySelector('[data-sidebar-open]')?.addEventListener('click', () => shell?.classList.add('sidebar-open'));
+        document.querySelector('[data-sidebar-close]')?.addEventListener('click', () => shell?.classList.remove('sidebar-open'));
+    })();
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

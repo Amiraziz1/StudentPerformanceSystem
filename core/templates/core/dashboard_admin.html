@@ -1,0 +1,63 @@
+{% extends 'core/base.html' %}
+{% block title %}Admin overview | Meridian{% endblock %}
+{% block content %}
+<div class="mb-4"><div class="section-kicker mb-2">Administration</div><h1 class="h3 mb-1">System overview</h1><p class="text-muted mb-0">Your academic intelligence workspace at a glance.</p></div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card bg-grad-blue">
+            <div><i class="bi bi-people me-1"></i>Total students</div>
+            <h2>{{ student_count }}</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card bg-grad-green">
+            <div><i class="bi bi-person-badge me-1"></i>Teachers</div>
+            <h2>{{ teacher_count }}</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card bg-grad-orange">
+            <div><i class="bi bi-database me-1"></i>Datasets uploaded</div>
+            <h2>{{ dataset_count }}</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card bg-grad-purple">
+            <div><i class="bi bi-cpu me-1"></i>Active ML model</div>
+            <h2>{% if latest_model %}Yes{% else %}None{% endif %}</h2>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h2 class="h5">Quick actions</h2>
+            <div class="d-grid gap-2">
+                <a href="{% url 'student_create' %}" class="btn btn-outline-primary"><i class="bi bi-person-plus me-1"></i>Add student</a>
+                <a href="{% url 'dataset_upload' %}" class="btn btn-outline-success"><i class="bi bi-cloud-arrow-up me-1"></i>Upload dataset</a>
+                <a href="{% url 'visualization_dashboard' %}" class="btn btn-outline-info"><i class="bi bi-bar-chart me-1"></i>View analytics</a>
+                <a href="{% url 'train_model' %}" class="btn btn-outline-warning"><i class="bi bi-cpu me-1"></i>Train model</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h5>Recent Datasets</h5>
+            {% if recent_datasets %}
+            <ul class="list-group list-group-flush">
+                {% for d in recent_datasets %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>Dataset #{{ d.id }} ({{ d.rows_imported }} rows)</span>
+                    <span class="text-muted small">{{ d.uploaded_at|date:"M d, Y H:i" }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="text-muted">No datasets uploaded yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

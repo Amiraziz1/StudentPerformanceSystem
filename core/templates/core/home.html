@@ -1,0 +1,15 @@
+{% extends 'core/base.html' %}
+{% block title %}Student Performance Analysis{% endblock %}
+{% block content %}
+<section class="py-5 text-center">
+    <p class="text-primary fw-semibold mb-2">EDUCATION ANALYTICS</p>
+    <h1 class="display-4 fw-bold">Student Performance Analysis &amp; Prediction</h1>
+    <p class="lead text-muted mx-auto" style="max-width: 720px;">Bring academic records, attendance, evidence-based analytics, and local machine-learning predictions into one secure workspace.</p>
+    <a class="btn btn-primary btn-lg mt-3" href="{% url 'login' %}">Sign in to workspace</a>
+</section>
+<div class="row g-4 mb-5">
+    <div class="col-md-4"><div class="card h-100 p-4"><h5>Academic records</h5><p class="text-muted mb-0">Manage students, subjects, examinations, marks, and attendance with server-side validation.</p></div></div>
+    <div class="col-md-4"><div class="card h-100 p-4"><h5>Evidence-led analytics</h5><p class="text-muted mb-0">Explore distributions, class comparisons, attendance relationships, and performance trends from real data.</p></div></div>
+    <div class="col-md-4"><div class="card h-100 p-4"><h5>Responsible predictions</h5><p class="text-muted mb-0">Train local scikit-learn models, inspect evaluation metrics, and retain versioned prediction history.</p></div></div>
+</div>
+{% endblock %}

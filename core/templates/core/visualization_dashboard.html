@@ -1,0 +1,108 @@
+{% extends 'core/base.html' %}
+{% block title %}Visualization Dashboard{% endblock %}
+{% block content %}
+<div class="mb-4"><div class="section-kicker mb-2">Institution analytics</div><h1 class="h3 mb-1">Performance dashboard</h1><p class="text-muted mb-0">Explore marks, attendance, subject and class-level signals.</p></div>
+
+{% if not has_data %}
+<div class="alert alert-info">No mark data yet. Add students &amp; marks, or upload a CSV dataset to see charts here.</div>
+{% else %}
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h6>Grade Distribution</h6>
+            <div class="chart-wrap"><canvas id="gradeChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h6>Pass / Fail Ratio</h6>
+            <div class="chart-wrap"><canvas id="passFailChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h6>Subject-wise Average Performance</h6>
+            <div class="chart-wrap"><canvas id="subjectChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h6>Average Marks by Class</h6>
+            <div class="chart-wrap"><canvas id="classChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="card p-3">
+            <h6>Attendance vs Marks</h6>
+            <div class="chart-wrap"><canvas id="scatterChart"></canvas></div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const chartData = {{ chart_data_json|safe }};
+const chartStyles = getComputedStyle(document.documentElement);
+const chartInk = chartStyles.getPropertyValue('--ink').trim();
+const chartMuted = chartStyles.getPropertyValue('--muted').trim();
+const chartLine = chartStyles.getPropertyValue('--line').trim();
+Chart.defaults.color = chartMuted;
+Chart.defaults.borderColor = chartLine;
+
+if (document.getElementById('gradeChart')) {
+    new Chart(document.getElementById('gradeChart'), {
+        type: 'bar',
+        data: {
+            labels: chartData.grade_distribution.labels,
+            datasets: [{ label: 'Students', data: chartData.grade_distribution.values, backgroundColor: '#149b8a' }]
+        },
+        options: { plugins: { legend: { display: false } }, scales: { x: { grid: { color: chartLine } }, y: { grid: { color: chartLine } } } }
+    });
+
+    new Chart(document.getElementById('passFailChart'), {
+        type: 'pie',
+        data: {
+            labels: chartData.pass_fail.labels,
+            datasets: [{ data: chartData.pass_fail.values, backgroundColor: ['#38ef7d', '#ff6b6b'] }]
+        }
+    });
+
+    new Chart(document.getElementById('subjectChart'), {
+        type: 'bar',
+        data: {
+            labels: chartData.subject_performance.labels,
+            datasets: [{ label: 'Average %', data: chartData.subject_performance.values, backgroundColor: '#17324d' }]
+        },
+        options: { indexAxis: 'y', plugins: { legend: { display: false } } }
+    });
+
+    new Chart(document.getElementById('classChart'), {
+        type: 'bar',
+        data: {
+            labels: chartData.average_marks_by_class.labels,
+            datasets: [{ label: 'Average %', data: chartData.average_marks_by_class.values, backgroundColor: '#e5a83b' }]
+        },
+        options: { plugins: { legend: { display: false } } }
+    });
+
+    new Chart(document.getElementById('scatterChart'), {
+        type: 'scatter',
+        data: {
+            datasets: [{
+                label: 'Attendance vs Marks %',
+                data: chartData.attendance_vs_marks.attendance.map((a, i) => ({ x: a, y: chartData.attendance_vs_marks.marks[i] })),
+                backgroundColor: '#d95d59'
+            }]
+        },
+        options: {
+            scales: {
+                x: { title: { display: true, text: 'Attendance %' } },
+                y: { title: { display: true, text: 'Marks %' }, grid: { color: chartLine } }
+            }
+        }
+    });
+}
+</script>
+{% endblock %}

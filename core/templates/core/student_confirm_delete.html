@@ -1,0 +1,17 @@
+{% extends 'core/base.html' %}
+{% block title %}Delete Student{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card p-4">
+            <h4>Delete Student</h4>
+            <p>Are you sure you want to delete <strong>{{ student.full_name }}</strong> ({{ student.roll_no }})? This will also remove all their mark records.</p>
+            <form method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">Yes, delete</button>
+                <a href="{% url 'student_list' %}" class="btn btn-outline-secondary">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

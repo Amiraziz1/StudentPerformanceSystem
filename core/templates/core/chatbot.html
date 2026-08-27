@@ -1,0 +1,54 @@
+{% extends 'core/base.html' %}
+
+{% block title %}AI Assistant | Student Performance System{% endblock %}
+
+{% block content %}
+<div class="chat-shell">
+    <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+            <p class="text-uppercase text-primary fw-semibold small mb-1">Learning support</p>
+            <h1 class="h3 mb-1">AI Assistant</h1>
+            <p class="text-muted mb-0">Ask about study plans, revision, marks, attendance, or teaching ideas.</p>
+        </div>
+        <span class="badge text-bg-light border">{{ user.get_role_display }}</span>
+    </div>
+
+    <div class="card overflow-hidden">
+        <div class="chat-history p-3" aria-live="polite">
+            {% if chat_history %}
+                {% for message in chat_history %}
+                <div class="d-flex mb-3 {% if message.role == 'user' %}justify-content-end{% endif %}">
+                    <div class="chat-message {% if message.role == 'user' %}chat-message-user{% else %}chat-message-assistant{% endif %}">
+                        <div class="small fw-semibold mb-1">{% if message.role == 'user' %}You{% else %}AI Assistant{% endif %}</div>
+                        {{ message.content }}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="text-center text-muted py-5">
+                    <h2 class="h5">How can I help today?</h2>
+                    <p class="mb-0">Start with a question about learning or classroom performance.</p>
+                </div>
+            {% endif %}
+        </div>
+        <form method="post" class="chat-compose p-3 border-top">
+            {% csrf_token %}
+            <label for="chat-message" class="visually-hidden">Your message</label>
+            <div class="input-group">
+                <textarea id="chat-message" name="message" class="form-control" rows="2" maxlength="1000" placeholder="Type your question..." required></textarea>
+                <button class="btn btn-primary px-4" type="submit">Send</button>
+            </div>
+            <div class="form-text">Do not share passwords or other sensitive personal information.</div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const history = document.querySelector('.chat-history');
+    if (history) history.scrollTop = history.scrollHeight;
+    const message = document.querySelector('#chat-message');
+    if (message) message.focus();
+</script>
+{% endblock %}

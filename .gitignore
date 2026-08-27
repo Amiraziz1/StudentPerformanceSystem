@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+db.sqlite3
+media/datasets/*
+media/models/*
+!media/datasets/.gitkeep
+!media/models/.gitkeep
+staticfiles/
+.venv/
+venv/
+.env

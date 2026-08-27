@@ -1,0 +1,37 @@
+{% extends 'core/base.html' %}
+{% block title %}Class Report{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 no-print">
+    <h3>Class Performance Report</h3>
+    <button onclick="window.print()" class="btn btn-primary">🖨️ Print / Save as PDF</button>
+</div>
+
+<form method="get" class="mb-3 d-flex gap-2 no-print">
+    <select name="class_name" class="form-select" onchange="this.form.submit()">
+        <option value="">All Classes</option>
+        {% for c in class_names %}
+        <option value="{{ c }}" {% if c == selected_class %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+    </select>
+</form>
+
+<div class="card p-4">
+    <table class="table table-bordered table-sm">
+        <thead><tr><th>Roll No</th><th>Name</th><th>Class</th><th>Average %</th><th>Attendance %</th><th>Result</th></tr></thead>
+        <tbody>
+        {% for row in rows %}
+            <tr>
+                <td>{{ row.student.roll_no }}</td>
+                <td>{{ row.student.full_name }}</td>
+                <td>{{ row.student.class_name }}</td>
+                <td>{{ row.average|default:"—" }}</td>
+                <td>{{ row.attendance|default:"—" }}</td>
+                <td>{{ row.result|default:"—" }}</td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="6" class="text-muted">No students found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

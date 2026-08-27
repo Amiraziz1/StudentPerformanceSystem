@@ -1,0 +1,17 @@
+{% extends 'core/base.html' %}
+{% block title %}Subjects{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Subjects</h3>
+    <a href="{% url 'subject_create' %}" class="btn btn-primary">➕ Add Subject</a>
+</div>
+<div class="card p-3">
+    <ul class="list-group list-group-flush">
+        {% for s in subjects %}
+        <li class="list-group-item">{{ s.name }}</li>
+        {% empty %}
+        <li class="list-group-item text-muted">No subjects yet.</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}
